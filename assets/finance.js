@@ -22,17 +22,21 @@ window.financeDefaults=function(f,reset){
     currency:"$",
     income:{amount:0,interval:"fortnight",basis:"net",hours:20,payEvery:"fortnight",nextPay:addDays(ymd(),7)},
     others:[],view:"month",bills:[],
-    envelopes:[
-      {id:"e_food",name:"Groceries",amount:80,interval:"week",kind:"needs",color:"#5EF2B0"},
-      {id:"e_move",name:"Transport",amount:40,interval:"week",kind:"needs",color:"#6EE7F9"},
-      {id:"e_fun",name:"Eating out and fun",amount:50,interval:"week",kind:"wants",color:"#F78FE0"}
-    ],
+    envelopes:[],
     spending:[],goals:[],
+    starterCleared:true,
     help:{balance:0,include:true,extra:0,extraInt:"fortnight",rate:2.8,growth:3,addbacks:0}
   };
   if(!f||reset)return base;
   const out=Object.assign({},base,f);out.income=Object.assign({},base.income,f.income||{});
   out.help=Object.assign({},base.help,f.help||{});
+  /* One-time cleanup: drop the starter budgets older versions added automatically,
+     unless they were edited or have spending logged against them */
+  if(!f.starterCleared){
+    const starter={e_food:80,e_move:40,e_fun:50};
+    out.envelopes=(out.envelopes||[]).filter(e=>!(e.id in starter&&+e.amount===starter[e.id]&&e.interval==="week"&&!(out.spending||[]).some(x=>x.env===e.id)));
+    out.starterCleared=true;window._finCleaned=true;
+  }
   ["others","bills","envelopes","spending","goals"].forEach(k=>{if(!Array.isArray(out[k]))out[k]=base[k];});
   return out;
 };
@@ -128,7 +132,8 @@ let toolTab="convert";
 const optList=(keys,sel,label="per")=>keys.map(k=>`<option value="${k}"${k===sel?" selected":""}>${INT[k][label]}</option>`).join("");
 
 window.renderFinance=function(){
-  if(D.finance&&!D.finance.help)D.finance=window.financeDefaults(D.finance);
+  if(D.finance&&(!D.finance.help||!D.finance.starterCleared))D.finance=window.financeDefaults(D.finance);
+  if(window._finCleaned&&cloudLoaded){window._finCleaned=false;save();}
   if(!D.finance)D.finance=window.financeDefaults(null);
   const before=F$().income.nextPay;
   const rolled=rollBills();payPeriod();
@@ -232,9 +237,9 @@ function renderEnvelopes(){
   const f=F$(),pp=payPeriod();
   $("env-card").innerHTML=`<div class="panel-hd"><h2 class="h2">Spending budgets</h2><span class="small">This pay period</span></div>
     <p class="small">Set a limit for everyday spending. Logged spending fills each bar.</p>
-    ${f.envelopes.map(e=>{const budget=annual(e.amount,e.interval)/pp.n,spent=f.spending.filter(s=>s.env===e.id&&s.date>=pp.start&&s.date<pp.next).reduce((a,s)=>a+(+s.amount||0),0),p=budget?Math.min(1,spent/budget):0,over=spent>budget&&budget>0;
+    ${f.envelopes.length?"":`<div class="small" style="padding:6px 0 2px">No budgets yet. Add one for things like groceries, transport or going out.</div>`}${f.envelopes.map(e=>{const budget=annual(e.amount,e.interval)/pp.n,spent=f.spending.filter(s=>s.env===e.id&&s.date>=pp.start&&s.date<pp.next).reduce((a,s)=>a+(+s.amount||0),0),p=budget?Math.min(1,spent/budget):0,over=spent>budget&&budget>0;
       return`<div class="env${over?" over":""}"><div class="env-top"><span class="dot" style="background:${e.color}"></span><span class="nm">${esc(e.name)}</span><span class="chip">${e.kind==="wants"?"Want":"Need"}</span><span class="amt">${money(spent)} <span class="small">of ${money(budget)}</span></span><button class="icon-btn" onclick="delEnv('${e.id}')" aria-label="Delete budget">${IC.del}</button></div>
-        <div class="env-bar"><i style="width:${p*100}%;background:${e.color}"></i></div><div class="small" style="margin-top:4px">${money(+e.amount)} ${INT[e.interval].per}${over?` · ${money(spent-budget)} over`:` · ${money(Math.max(0,budget-spent))} left`}</div></div>`;}).join("")||`<div class="small">No budgets yet.</div>`}
+        <div class="env-bar"><i style="width:${p*100}%;background:${e.color}"></i></div><div class="small" style="margin-top:4px">${money(+e.amount)} ${INT[e.interval].per}${over?` · ${money(spent-budget)} over`:` · ${money(Math.max(0,budget-spent))} left`}</div></div>`;}).join("")}
     <form class="add-inline env" onsubmit="addEnv();return false;" autocomplete="off">
       <input class="inp" id="en-name" maxlength="40" placeholder="Budget name, e.g. Coffee" aria-label="Budget name">
       <input class="inp" id="en-amt" type="number" min="0" step="0.01" placeholder="Amount" aria-label="Amount">
