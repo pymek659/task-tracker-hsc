@@ -165,13 +165,20 @@ function engineSet(k,v){
 }
 function setFinView(k){F$().view=k;save();renderEngine();renderOutputs();}
 
+/* Saving card: regular contributions if set, otherwise what's already saved */
+function savingCard(c,p){
+  const g=F$().goals,n=g.length,saved=g.reduce((a,x)=>a+(+x.saved||0),0),lbl=`${n} goal${n===1?"":"s"}`;
+  if(c.goals)return[money(per(c.goals)),`put away ${p} toward ${lbl}`];
+  if(n)return[money(saved),`saved so far across ${lbl}. Add a regular amount to plan ahead`];
+  return["None yet","Add a savings goal below"];
+}
 function renderStats(){
   const c=calc(),v=F$().view,p=INT[v].per;
   if(!c.net){
     $("fin-stats").innerHTML=[
       ["Income","Not set","Enter your pay in the sentence above","var(--good)"],
       ["Bills and budgets",c.committed?money(per(c.committed)):"None yet",c.committed?p:"Add payments or budgets below","var(--day)"],
-      ["Saving",c.goals?money(per(c.goals)):"None yet",c.goals?`toward ${F$().goals.length} goal${F$().goals.length===1?"":"s"}`:"Add a savings goal below","var(--year)"],
+      ["Saving",...savingCard(c,p),"var(--year)"],
       ["Left over","Not set","Worked out once your pay is entered","var(--month)"]
     ].map(([l,val,s2,col])=>`<div class="stat panel"><div class="lbl"><span class="dot" style="background:${col};box-shadow:0 0 8px ${col}"></span>${l}</div><div class="v${val==="Not set"||val==="None yet"?" unset":""}">${val}</div><div class="small">${s2}</div></div>`).join("");
     return;
@@ -179,9 +186,9 @@ function renderStats(){
   $("fin-stats").innerHTML=[
     ["Income",per(c.net),`after tax, ${p}`,"var(--good)"],
     ["Bills and budgets",c.committed?per(c.committed):null,c.committed?`${Math.round(c.committed/c.net*100)}% of income`:"Add payments or budgets below","var(--day)"],
-    ["Saving",c.goals?per(c.goals):null,c.goals?`toward ${F$().goals.length} goal${F$().goals.length===1?"":"s"}`:"Add a savings goal below","var(--year)"],
+    ["Saving",...savingCard(c,p),"var(--year)"],
     ["Left over",per(c.left),c.left<0?"You're spending more than you earn":`free to spend or save, ${p}`,c.left<0?"var(--bad)":"var(--month)"]
-  ].map(([l,val,s2,col],i)=>`<div class="stat panel${i===3&&c.left<0?" neg":""}"><div class="lbl"><span class="dot" style="background:${col};box-shadow:0 0 8px ${col}"></span>${l}</div><div class="v${val===null?" unset":""}">${val===null?"None yet":money(val)}</div><div class="small">${s2}</div></div>`).join("");
+  ].map(([l,val,s2,col],i)=>`<div class="stat panel${i===3&&c.left<0?" neg":""}"><div class="lbl"><span class="dot" style="background:${col};box-shadow:0 0 8px ${col}"></span>${l}</div><div class="v${val===null||val==="None yet"?" unset":""}">${val===null?"None yet":typeof val==="string"?val:money(val)}</div><div class="small">${s2}</div></div>`).join("");
 }
 function renderAlloc(){
   const c=calc();
