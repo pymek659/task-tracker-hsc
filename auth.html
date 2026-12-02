@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/orbit.css">
+<script>try{if(localStorage.getItem("orbit_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<style>
+body{display:flex;flex-direction:column}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(20px,4vw,48px)}
+main{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,5vw,72px);align-items:center;padding:20px clamp(20px,4vw,48px) 48px;max-width:1240px;width:100%;margin:0 auto}
+.intro .h-display{font-size:clamp(34px,4.6vw,58px);margin-bottom:18px}
+.intro p{color:var(--dim);font-size:16px;max-width:44ch}
+.mini-rings{display:flex;gap:18px;margin-top:38px}
+.mini-rings figure{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mini-rings svg{width:92px;height:92px;transform:rotate(-90deg)}
+.mini-rings figcaption{font-size:13px;font-weight:700;color:var(--dim)}
+.mini-rings .arc{stroke-dasharray:264;stroke-dashoffset:264;animation:fill 1.6s cubic-bezier(.3,.9,.3,1) forwards}
+.mini-rings figure:nth-child(2) .arc{animation-delay:.15s}
+.mini-rings figure:nth-child(3) .arc{animation-delay:.3s}
+@keyframes fill{to{stroke-dashoffset:var(--to)}}
+
+.card{padding:clamp(24px,3.4vw,40px);border-radius:var(--r-xl);max-width:460px;width:100%;justify-self:end}
+.card .h1{margin-bottom:6px}
+.card .sub{margin-bottom:24px}
+.tabs{display:flex;width:100%;margin-bottom:22px}
+.tabs button{flex:1}
+form{display:flex;flex-direction:column;gap:14px}
+.msg{display:none;font-size:13.5px;font-weight:600;padding:11px 14px;border-radius:12px;margin-bottom:14px}
+.msg.error{display:block;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+.msg.info{display:block;color:var(--dim);background:var(--void-2);border:1px solid var(--line)}
+.av-row{display:flex;flex-wrap:wrap;gap:8px}
+.av-opt{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;cursor:pointer;background:var(--void-2);border:1.5px solid var(--line);transition:transform .15s,border-color .15s;overflow:hidden}
+.av-opt:hover{transform:scale(1.08)}
+.av-opt.sel{border-color:var(--day);box-shadow:0 0 0 4px var(--glow-day)}
+.av-opt img{width:100%;height:100%;object-fit:cover}
+.av-upload{border-style:dashed;color:var(--dim)}
+.av-upload svg{width:18px;height:18px}
+.switch-line{margin-top:18px;text-align:center;font-size:14px;color:var(--dim)}
+.switch-line button{background:none;border:0;color:var(--day);font-weight:700;cursor:pointer}
+.signed{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.signed .avatar{width:84px;height:84px;font-size:40px;margin-bottom:12px;box-shadow:0 0 0 3px var(--void),0 0 0 5px var(--day),0 0 40px var(--glow-day)}
+.signed .actions{display:flex;gap:10px;width:100%;margin-top:18px}
+.signed .actions .btn{flex:1}
+footer{position:relative;z-index:1;padding:18px clamp(20px,4vw,48px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--faint)}
+@media(max-width:880px){main{grid-template-columns:1fr}.card{justify-self:stretch;max-width:none}.mini-rings{display:none}.intro p{display:none}.intro .h-display{font-size:34px;margin-bottom:0}}
+</style>
+</head>
+<body>
+<div class="space"><div class="stars"></div></div>
+<header>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="url(#lg)" stroke-width="3"/><circle cx="26.5" cy="9.5" r="3.2" fill="var(--year)"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--day)"/><stop offset="1" stop-color="var(--month)"/></linearGradient></defs></svg>Orbit</a>
+  <button class="btn sm ghost" id="theme-btn" onclick="toggleTheme()">Light mode</button>
+</header>
+
+<main>
+  <section class="intro">
+    <h1 class="h-display">Your day, month and year in one place.</h1>
+    <p>Sign in to pick up your tasks, deadlines and budget from any device.</p>
+    <div class="mini-rings" aria-hidden="true">
+      <figure><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="var(--day)" stroke-width="9" stroke-linecap="round" style="--to:70"/></svg><figcaption>Today</figcaption></figure>
+      <figure><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="var(--month)" stroke-width="9" stroke-linecap="round" style="--to:120"/></svg><figcaption>This month</figcaption></figure>
+      <figure><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="var(--year)" stroke-width="9" stroke-linecap="round" style="--to:30"/></svg><figcaption>This year</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card panel" id="auth-card">
+    <h2 class="h1" id="auth-title">Welcome back</h2>
+    <p class="sub" id="auth-sub">Sign in, or create a free account.</p>
+
+    <div class="seg tabs" id="auth-tabs">
+      <button class="on" id="tab-signin" onclick="switchTab('signin')">Sign in</button>
+      <button id="tab-signup" onclick="switchTab('signup')">Create account</button>
+    </div>
+    <div id="msg" class="msg"></div>
+
+    <div id="form-signin">
+      <form onsubmit="signIn();return false;">
+        <div class="field"><label for="si-email">Email</label><input class="inp" id="si-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="si-password">Password</label><input class="inp" id="si-password" type="password" autocomplete="current-password" placeholder="Your password"></div>
+        <button class="btn primary" id="si-btn" type="submit">Sign in</button>
+      </form>
+      <div class="switch-line">New here? <button onclick="switchTab('signup')">Create an account</button></div>
+    </div>
+
+    <div id="form-signup" style="display:none">
+      <form onsubmit="signUp();return false;">
+        <div class="field"><label for="su-name">Display name</label><input class="inp" id="su-name" type="text" maxlength="40" autocomplete="nickname" placeholder="What should we call you?"></div>
+        <div class="field"><label for="su-email">Email</label><input class="inp" id="su-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="su-password">Password</label><input class="inp" id="su-password" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+        <div class="field"><span class="lbl">Profile picture</span><div class="av-row" id="avatar-grid"></div>
+          <input type="file" id="photo-inp" accept="image/*" hidden onchange="pickPhoto(this)"></div>
+        <button class="btn primary" id="su-btn" type="submit">Create account</button>
+      </form>
+      <div class="switch-line">Already have one? <button onclick="switchTab('signin')">Sign in</button></div>
+    </div>
+
+    <div class="signed" id="profile-wrap">
+      <div class="avatar" id="profile-avatar">🙂</div>
+      <div class="h2" id="profile-name">Loading…</div>
+      <div class="small" id="profile-email"></div>
+      <div class="actions">
+        <button class="btn primary" onclick="goToApp()">Open Orbit</button>
+        <button class="btn" id="signout-btn" onclick="doSignOut()">Sign out</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span>Orbit</span><span>Designed by Prayush Mekala using Claude</span></footer>
+
+<script>
+function setThemeLabel(){document.getElementById("theme-btn").textContent=document.documentElement.getAttribute("data-theme")==="light"?"Dark mode":"Light mode";}
+function toggleTheme(){const l=document.documentElement.getAttribute("data-theme")==="light";document.documentElement.setAttribute("data-theme",l?"":"light");try{localStorage.setItem("orbit_theme",l?"dark":"light")}catch(e){}setThemeLabel();}
+setThemeLabel();
+document.addEventListener("pointermove",e=>{document.querySelector(".space").style.setProperty("--mx",(e.clientX/innerWidth*100)+"%");document.querySelector(".space").style.setProperty("--my",(e.clientY/innerHeight*100)+"%");});
+
+/* Avatars: emoji, or a photo from the device */
+const AVATARS=["🙂","😎","🤓","🧑‍💻","🧑‍🎓","🦊","🐼","🐨","🦁","🐙","🌟"];
+let selectedAvatar=AVATARS[0], selectedPhoto=null;
+const UPLOAD_SVG='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.5V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1.5M10 3v10M6 7l4-4 4 4"/></svg>';
+function buildAvatars(){
+  const g=document.getElementById("avatar-grid");g.innerHTML="";
+  const up=document.createElement("button");up.type="button";up.className="av-opt av-upload"+(selectedPhoto?" sel":"");up.title="Upload a photo";
+  up.innerHTML=selectedPhoto?`<img src="${selectedPhoto}" alt="Your photo">`:UPLOAD_SVG;
+  up.onclick=()=>document.getElementById("photo-inp").click();g.appendChild(up);
+  AVATARS.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="av-opt"+(!selectedPhoto&&a===selectedAvatar?" sel":"");b.textContent=a;
+    b.onclick=()=>{selectedAvatar=a;selectedPhoto=null;buildAvatars();};g.appendChild(b);});
+}
+buildAvatars();
+/* Resize + centre-crop to a small square JPEG so it stores cheaply */
+function resizePhoto(file,size=256){
+  return new Promise((res,rej)=>{
+    if(!file||!file.type.startsWith("image/"))return rej(new Error("Choose an image file."));
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=size;
+      c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.85));};
+    img.onerror=()=>rej(new Error("That image couldn't be read. Try a JPG or PNG."));img.src=url;});
+}
+function pickPhoto(inp){resizePhoto(inp.files[0]).then(d=>{selectedPhoto=d;buildAvatars();}).catch(e=>showMsg(e.message));inp.value="";}
+
+function switchTab(t){
+  document.getElementById("tab-signin").classList.toggle("on",t==="signin");
+  document.getElementById("tab-signup").classList.toggle("on",t==="signup");
+  document.getElementById("form-signin").style.display=t==="signin"?"":"none";
+  document.getElementById("form-signup").style.display=t==="signup"?"":"none";
+  document.getElementById("auth-title").textContent=t==="signin"?"Welcome back":"Create your account";
+  document.getElementById("auth-sub").textContent=t==="signin"?"Sign in, or create a free account.":"It's free. Your data syncs across devices.";
+  clearMsg();
+}
+function showMsg(t,type="error"){const m=document.getElementById("msg");m.textContent=t;m.className="msg "+type;}
+function clearMsg(){document.getElementById("msg").className="msg";}
+
+function setAvatar(el,avatar,photo){if(photo){el.innerHTML="";const i=new Image();i.src=photo;i.alt="";el.appendChild(i);}else el.textContent=avatar||"🙂";}
+function showLoggedIn(user){
+  ["auth-tabs","form-signin","form-signup"].forEach(id=>document.getElementById(id).style.display="none");
+  document.getElementById("auth-title").textContent="You're signed in";
+  document.getElementById("auth-sub").textContent="Ready to pick up where you left off?";
+  document.getElementById("profile-wrap").style.display="flex";
+  let photo=null;try{photo=localStorage.getItem("orbit_photo_"+user.uid)}catch(e){}
+  setAvatar(document.getElementById("profile-avatar"),user.photoURL,photo);
+  document.getElementById("profile-name").textContent=user.displayName||user.email;
+  document.getElementById("profile-email").textContent=user.email;
+  clearMsg();
+}
+function showLoggedOut(){
+  document.getElementById("auth-tabs").style.display="";
+  document.getElementById("profile-wrap").style.display="none";
+  switchTab("signin");
+  document.getElementById("auth-sub").textContent="Sign in, or create a free account.";
+}
+function goToApp(){location.href="app.html";}
+window._authPageSignedIn=showLoggedIn;
+window._authPageSignedOut=showLoggedOut;
+
+function friendlyError(code){
+  const m={"auth/user-not-found":"No account uses that email.","auth/wrong-password":"That password is incorrect.","auth/invalid-credential":"That email or password is incorrect.","auth/email-already-in-use":"An account with that email already exists. Sign in instead.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/too-many-requests":"Too many attempts. Wait a minute, then try again.","auth/network-request-failed":"Can't reach the server. Check your connection."};
+  return m[code]||"Something went wrong. Try again.";
+}
+function signIn(){
+  const email=document.getElementById("si-email").value.trim(),pw=document.getElementById("si-password").value;
+  if(!email||!pw)return showMsg("Enter your email and password.");
+  const b=document.getElementById("si-btn");b.disabled=true;b.textContent="Signing in…";clearMsg();
+  window._firebaseSignIn(email,pw).catch(err=>{showMsg(friendlyError(err.code));b.disabled=false;b.textContent="Sign in";});
+}
+function signUp(){
+  const name=document.getElementById("su-name").value.trim(),email=document.getElementById("su-email").value.trim(),pw=document.getElementById("su-password").value;
+  if(!name||!email||!pw)return showMsg("Fill in your name, email and password.");
+  if(pw.length<6)return showMsg("Use a password with at least 6 characters.");
+  const b=document.getElementById("su-btn");b.disabled=true;b.textContent="Creating account…";clearMsg();
+  window._firebaseSignUp(email,pw,name,selectedAvatar,selectedPhoto).catch(err=>{showMsg(friendlyError(err.code));b.disabled=false;b.textContent="Create account";});
+}
+function doSignOut(){document.getElementById("signout-btn").textContent="Signing out…";window._firebaseSignOut().then(showLoggedOut);}
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDxXX81nPah7js_8_tNwMqWEOCN-QEikp8",
+  authDomain: "hsc-tracker-21723.firebaseapp.com",
+  projectId: "hsc-tracker-21723",
+  storageBucket: "hsc-tracker-21723.firebasestorage.app",
+  messagingSenderId: "139010054354",
+  appId: "1:139010054354:web:95149d6f3f55690935f50b"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+
+window._firebaseSignIn=(email,pass)=>signInWithEmailAndPassword(auth,email,pass);
+window._firebaseSignUp=async(email,pass,name,avatar,photo)=>{
+  const cred=await createUserWithEmailAndPassword(auth,email,pass);
+  await updateProfile(cred.user,{displayName:name,photoURL:avatar});
+  if(photo){
+    try{localStorage.setItem("orbit_photo_"+cred.user.uid,photo)}catch(e){}
+    try{await setDoc(doc(db,"users",cred.user.uid,"data","tracker"),{profile:{photo}},{merge:true});}catch(e){}
+    window._authPageSignedIn&&window._authPageSignedIn(cred.user);
+  }
+  return cred;
+};
+window._firebaseSignOut=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+  if(user){
+    localStorage.setItem("orbit_user",JSON.stringify({name:user.displayName||user.email,avatar:user.photoURL||"🙂",email:user.email,uid:user.uid}));
+    window._authPageSignedIn&&window._authPageSignedIn(user);
+  }else{
+    localStorage.removeItem("orbit_user");
+    window._authPageSignedOut&&window._authPageSignedOut();
+  }
+});
+</script>
+</body>
+</html>
