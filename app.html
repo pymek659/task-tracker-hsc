@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/orbit.css?v=6">
-<link rel="stylesheet" href="assets/app.css?v=6">
+<link rel="stylesheet" href="assets/orbit.css?v=7">
+<link rel="stylesheet" href="assets/app.css?v=7">
 <script>try{if(localStorage.getItem("orbit_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 
 <script type="module">
@@ -93,14 +93,23 @@ onAuthStateChanged(_auth,user=>{
   <section class="page on" id="page-life">
     <div class="rings panel" id="rings"></div>
 
-    <div class="life-grid">
+    <div class="seg life-views" id="life-views" role="tablist" aria-label="Life views">
+      <button data-lv="tasks" class="on" role="tab">Tasks</button><button data-lv="calendar" role="tab">Calendar</button><button data-lv="timetable" role="tab">Timetable</button><button data-lv="courses" role="tab">Courses</button>
+    </div>
+
+    <section class="lv" id="lv-calendar" hidden></section>
+    <section class="lv" id="lv-timetable" hidden></section>
+    <section class="lv" id="lv-courses" hidden></section>
+
+    <div class="life-grid lv" id="lv-tasks">
       <div class="life-main">
         <form class="quick panel" id="quick" onsubmit="addTask();return false;" autocomplete="off">
           <div class="quick-row">
             <span class="quick-plus" aria-hidden="true">+</span>
-            <input class="quick-inp" id="q-name" maxlength="140" placeholder="Add a task, e.g. Finish ECON1101 tutorial questions" aria-label="Task name">
+            <input class="quick-inp" id="q-name" maxlength="140" placeholder="Add a task, e.g. ECON essay plan fri 5pm #uni !" aria-label="Task name" oninput="renderQuickPreview()">
             <button class="btn primary sm" type="submit">Add task</button>
           </div>
+          <div class="nl-preview" id="nl-preview" aria-live="polite"></div>
           <div class="quick-opts">
             <select class="inp" id="q-area" aria-label="Area"></select>
             <input class="inp" id="q-date" type="date" aria-label="Due date">
@@ -127,6 +136,11 @@ onAuthStateChanged(_auth,user=>{
         <div class="panel side-card" id="deadlines-card">
           <div class="side-hd"><h2 class="h2">Deadlines</h2><span class="small" id="dl-count"></span></div>
           <div id="deadlines"></div>
+        </div>
+
+        <div class="panel side-card" id="habits-card">
+          <div class="side-hd"><h2 class="h2">Habits</h2><span class="small" id="habit-count"></span></div>
+          <div id="habits"></div>
         </div>
 
         <div class="panel side-card" id="focus-card">
@@ -281,7 +295,8 @@ onAuthStateChanged(_auth,user=>{
 <div class="toast" id="toast"></div>
 <canvas id="burst"></canvas>
 
-<script src="assets/app.js?v=6"></script>
-<script src="assets/finance.js?v=6"></script>
+<script src="assets/app.js?v=7"></script>
+<script src="assets/life-plus.js?v=7"></script>
+<script src="assets/finance.js?v=7"></script>
 </body>
 </html>

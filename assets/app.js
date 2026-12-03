@@ -36,7 +36,7 @@ function freshData(){
     v:4,
     life:{
       areas:[{id:"a_uni",name:"Uni",color:"#6EE7F9"},{id:"a_work",name:"Work",color:"#FFB86B"},{id:"a_home",name:"Home",color:"#5EF2B0"},{id:"a_health",name:"Health",color:"#FF6B8B"},{id:"a_me",name:"Personal",color:"#B79BFF"}],
-      tasks:[]
+      tasks:[],courses:[],uni:{scale:"7",estimates:true}
     },
     finance:null, // filled by finance.js defaults
     cfg:{clock:true,showDeadlines:true,showFocus:true,burst:true,credits:true,focus:25,short:5,long:15,until:4,auto:false,sound:true,sessions:0,sessDate:""},
@@ -46,7 +46,7 @@ function freshData(){
 function normalise(d){
   const f=freshData();
   d=d||{};
-  const out={v:4,life:{areas:d.life?.areas||f.life.areas,tasks:d.life?.tasks||[]},finance:d.finance||null,cfg:Object.assign({},f.cfg,d.cfg||{}),profile:Object.assign({},f.profile,d.profile||{})};
+  const out={v:4,life:{areas:d.life?.areas||f.life.areas,tasks:d.life?.tasks||[],courses:d.life?.courses||[],uni:Object.assign({scale:"7",estimates:true},d.life?.uni||{})},finance:d.finance||null,cfg:Object.assign({},f.cfg,d.cfg||{}),profile:Object.assign({},f.profile,d.profile||{})};
   out.life.tasks.forEach(t=>{t.subtasks=t.subtasks||[];});
   if(window.financeDefaults)out.finance=window.financeDefaults(out.finance);
   return out;
@@ -223,14 +223,16 @@ function renderAreaSelects(){
 function setArea(id){areaFilter=id;renderAreaSelects();renderTasks();}
 
 function addTask(){
-  const name=$("q-name").value.trim();
-  if(!name){$("q-name").focus();return;}
-  const t={id:uid(),name,area:$("q-area").value||null,due:$("q-date").value||null,time:$("q-time").value||null,
-    prio:$("q-prio").classList.contains("on"),deadline:$("q-dl").classList.contains("on"),repeat:$("q-repeat").value,
+  const raw=$("q-name").value.trim();
+  if(!raw){$("q-name").focus();return;}
+  const p=window.parseQuick?parseQuick(raw):{name:raw};
+  const name=p.name||raw;
+  const t={id:uid(),name,area:$("q-area").value||p.area||null,due:$("q-date").value||p.due||null,time:$("q-time").value||p.time||null,
+    prio:$("q-prio").classList.contains("on")||!!p.prio,deadline:$("q-dl").classList.contains("on"),repeat:$("q-repeat").value||p.repeat||"",
     desc:$("q-desc").value.trim(),subtasks:[],done:false,doneAt:null,created:ymd()};
   if(t.repeat&&!t.due)t.due=ymd();
   D.life.tasks.push(t);save();
-  $("q-name").value="";$("q-desc").value="";limitWords($("q-desc"));$("q-desc-wrap").hidden=true;$("q-desc-btn").classList.remove("on");$("q-time").value="";$("q-repeat").value="";["q-prio","q-dl"].forEach(i=>$(i).classList.remove("on"));
+  $("q-name").value="";if(window.renderQuickPreview)renderQuickPreview();$("q-desc").value="";limitWords($("q-desc"));$("q-desc-wrap").hidden=true;$("q-desc-btn").classList.remove("on");$("q-time").value="";$("q-repeat").value="";["q-prio","q-dl"].forEach(i=>$(i).classList.remove("on"));
   renderLife(true);
   toast("Task added");
 }
@@ -259,7 +261,8 @@ function toggleDone(id,ev){
   t.done=!t.done;t.doneAt=t.done?new Date().toISOString():null;
   if(t.done&&t.repeat){
     let due=nextDue(t);while(due<ymd())due=nextDueFrom(t,due);
-    const n={...t,id:uid(),due,done:false,doneAt:null,created:ymd(),subtasks:t.subtasks.map(s=>({...s,id:uid(),done:false}))};
+    t.series=t.series||t.id;
+    const n={...t,id:uid(),due,done:false,doneAt:null,created:ymd(),order:undefined,subtasks:t.subtasks.map(s=>({...s,id:uid(),done:false}))};
     D.life.tasks.push(n);t.spawned=n.id;
   }else if(!t.done&&t.spawned){
     const n=D.life.tasks.find(x=>x.id===t.spawned);
@@ -315,10 +318,12 @@ function taskHTML(t){
   const rep=[["","Doesn't repeat"],["daily","Every day"],["weekly","Every week"],["fortnightly","Every fortnight"],["monthly","Every month"]].map(([v,l])=>`<option value="${v}"${(t.repeat||"")===v?" selected":""}>${l}</option>`).join("");
   return`<div class="task${t.done?" done":""}${open?" open":""}" data-id="${t.id}" style="--ac:${a?a.color:"var(--line)"}">
     <div class="task-row" onclick="toggleOpen('${t.id}',event)">
+      ${!t.done&&view!=="done"?`<span class="drag" data-drag="${t.id}" tabindex="0" role="button" aria-label="Drag to reorder. Use arrow keys to move" title="Drag to reorder"><svg viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg></span>`:""}
       <button class="chk" onclick="event.stopPropagation();toggleDone('${t.id}',event)" aria-label="${t.done?"Mark as not done":"Mark as done"}">${IC.check}</button>
       <div class="t-body"><div class="t-name">${esc(t.name)}</div>${t.desc&&!open?`<div class="t-desc">${esc(t.desc)}</div>`:""}
-        <div class="t-meta">${a?`<span class="badge"><span class="dot" style="background:${a.color}"></span>${esc(a.name)}</span>`:""}${dueBadge(t)}${t.prio?`<span class="badge prio">${IC.flag}Priority</span>`:""}${t.repeat?`<span class="badge">${IC.repeat}${{daily:"Daily",weekly:"Weekly",fortnightly:"Fortnightly",monthly:"Monthly"}[t.repeat]}</span>`:""}${t.subtasks.length?`<span class="badge">${IC.list}${sd}/${t.subtasks.length}<span class="t-prog"><i style="width:${sd/t.subtasks.length*100}%"></i></span></span>`:""}</div>
+        <div class="t-meta">${a?`<span class="badge"><span class="dot" style="background:${a.color}"></span>${esc(a.name)}</span>`:""}${dueBadge(t)}${t.prio?`<span class="badge prio">${IC.flag}Priority</span>`:""}${t.repeat?`<span class="badge">${IC.repeat}${{daily:"Daily",weekly:"Weekly",fortnightly:"Fortnightly",monthly:"Monthly"}[t.repeat]}</span>`:""}${t.subtasks.length?`<span class="badge">${IC.list}${sd}/${t.subtasks.length}<span class="t-prog"><i style="width:${sd/t.subtasks.length*100}%"></i></span></span>`:""}${window.streakBadge?streakBadge(t):""}</div>
       </div>
+      ${!t.done?`<button class="icon-btn snz" onclick="event.stopPropagation();snooze('${t.id}',1)" title="Snooze to tomorrow" aria-label="Snooze to tomorrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.6 4.3 4.3 0 0 0 13.5 9.5z"/></svg></button>`:""}
     </div>
     ${open?`<div class="t-edit">
       <div class="edit-grid"><input class="inp" data-k="name" value="${esc(t.name)}" maxlength="140" onkeydown="if(event.key==='Enter')saveTask('${t.id}')" aria-label="Task name"><input class="inp" type="date" data-k="due" value="${t.due||""}" aria-label="Due date"><input class="inp" type="time" data-k="time" value="${t.time||""}" aria-label="Due time"></div>
@@ -329,7 +334,7 @@ function taskHTML(t){
       <div class="h3" style="margin:6px 0">Checklist</div>
       <div class="subs">${t.subtasks.map(s=>`<label class="sub-item${s.done?" done":""}"><input type="checkbox"${s.done?" checked":""} onchange="toggleSub('${t.id}','${s.id}')"><span>${esc(s.name)}</span><button class="icon-btn" onclick="event.preventDefault();delSub('${t.id}','${s.id}')" aria-label="Remove step">${IC.x}</button></label>`).join("")}</div>
       <div class="sub-add"><input class="inp" data-k="sub" placeholder="Add a step" maxlength="100" onkeydown="if(event.key==='Enter')addSub('${t.id}')"><button class="btn sm" onclick="addSub('${t.id}')">Add step</button></div>
-      <div class="edit-actions"><button class="btn sm danger" onclick="delTask('${t.id}')">${IC.del}Delete</button><span style="display:flex;gap:8px"><button class="btn sm ghost" onclick="toggleOpen('${t.id}')">Cancel</button><button class="btn sm primary" onclick="saveTask('${t.id}')">Save changes</button></span></div>
+      <div class="edit-actions"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm danger" onclick="delTask('${t.id}')">${IC.del}Delete</button>${!t.done?`<button class="btn sm" onclick="snooze('${t.id}',1)">Snooze to tomorrow</button><button class="btn sm ghost" onclick="snooze('${t.id}',7)">Next week</button>`:""}</span><span style="display:flex;gap:8px"><button class="btn sm ghost" onclick="toggleOpen('${t.id}')">Cancel</button><button class="btn sm primary" onclick="saveTask('${t.id}')">Save changes</button></span></div>
     </div>`:""}
   </div>`;
 }
@@ -350,9 +355,9 @@ function renderTasks(){
   const today=ymd(),tmr=addDays(today,1),wk=addDays(today,7);
   const groups=[["Overdue",t=>t.due&&deadlineMs(t)<0,"overdue"],["Today",t=>t.due===today],["Tomorrow",t=>t.due===tmr],["Next 7 days",t=>t.due&&t.due>tmr&&t.due<=wk],["Later",t=>t.due&&t.due>wk],["No date",t=>!t.due]];
   const used=new Set();let html="";
-  const sortFn=(a,b)=>(b.prio-a.prio)||((a.due||"9")+(a.time||"99")).localeCompare((b.due||"9")+(b.time||"99"));
+  const sortFn=(a,b)=>(a.order!=null&&b.order!=null?a.order-b.order:a.order!=null?-1:b.order!=null?1:0)||(b.prio-a.prio)||((a.due||"9")+(a.time||"99")).localeCompare((b.due||"9")+(b.time||"99"));
   groups.forEach(([n,f,cls])=>{const g=open.filter(t=>!used.has(t.id)&&f(t)).sort(sortFn);g.forEach(t=>used.add(t.id));
-    if(g.length)html+=`<div class="group-hd ${cls||""}"><span class="h3">${n}</span><span class="small">${g.length}</span></div>`+g.map(taskHTML).join("");});
+    if(g.length)html+=`<div class="group-hd ${cls||""}"><span class="h3">${n}</span><span class="small">${g.length}</span></div><div class="tgroup" data-g="${n}">`+g.map(taskHTML).join("")+`</div>`;});
   if(done.length)html+=`<div class="group-hd"><span class="h3">Done</span><span class="small">${done.length}</span></div>`+done.map(taskHTML).join("");
   box.innerHTML=html;
 }
@@ -380,7 +385,7 @@ setInterval(()=>{
 let _dayKey=ymd();
 setInterval(()=>{if(ymd()!==_dayKey){_dayKey=ymd();renderAll();}},30000);
 
-function renderLife(pulse=false){renderAreaSelects();renderRings(pulse);renderTasks();renderDeadlines();renderFocusTasks();}
+function renderLife(pulse=false){renderAreaSelects();renderRings(pulse);renderTasks();renderDeadlines();renderFocusTasks();if(window.renderLifePlus)renderLifePlus();}
 
 /* ── areas ── */
 let _editArea=null,_areaColour=AREA_COLOURS[0];
@@ -530,7 +535,7 @@ async function deleteAccount(){
 /* data */
 function exportData(){const b=new Blob([JSON.stringify(D,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`orbit-backup-${ymd()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function clearDone(){confirmDlg("Clear finished tasks?","Finished tasks are removed and your rings reset to what's left.","Clear").then(ok=>{if(!ok)return;D.life.tasks=D.life.tasks.filter(t=>!t.done);save();renderLife();toast("Finished tasks cleared");});}
-function resetLife(){confirmDlg("Reset Life?","All tasks and areas will be deleted.","Reset").then(ok=>{if(!ok)return;const f=freshData();D.life=f.life;save();renderLife();toast("Life reset");});}
+function resetLife(){confirmDlg("Reset Life?","All tasks, areas and courses will be deleted.","Reset").then(ok=>{if(!ok)return;const f=freshData();D.life=f.life;save();renderLife();toast("Life reset");});}
 function resetFinance(){confirmDlg("Reset Finances?","Income, payments, budgets, spending and goals will be deleted.","Reset").then(ok=>{if(!ok)return;D.finance=window.financeDefaults(null,true);save();window.renderFinance&&window.renderFinance();toast("Finances reset");});}
 
 /* ═══════════════════ boot ═══════════════════ */
