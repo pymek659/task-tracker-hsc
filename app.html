@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/orbit.css?v=4">
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/orbit.css?v=6">
+<link rel="stylesheet" href="assets/app.css?v=6">
 <script>try{if(localStorage.getItem("orbit_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 
 <script type="module">
@@ -108,7 +108,9 @@ onAuthStateChanged(_auth,user=>{
             <select class="inp" id="q-repeat" aria-label="Repeat"><option value="">Doesn't repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="fortnightly">Every fortnight</option><option value="monthly">Every month</option></select>
             <button type="button" class="opt-tog" id="q-prio" onclick="this.classList.toggle('on')" aria-pressed="false" title="High priority"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 14V2.5h8l-1.6 3 1.6 3h-8"/></svg>Priority</button>
             <button type="button" class="opt-tog opt-dl" id="q-dl" onclick="this.classList.toggle('on')" aria-pressed="false" title="Show in Deadlines"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6 1.5h4"/></svg>Deadline</button>
+            <button type="button" class="opt-tog" id="q-desc-btn" onclick="toggleQuickDesc()" aria-pressed="false" title="Add a description"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Description</button>
           </div>
+          <div class="quick-desc" id="q-desc-wrap" hidden><textarea class="inp desc-inp" id="q-desc" rows="3" placeholder="Add a description, e.g. which chapters, links or who to email" aria-label="Task description" oninput="limitWords(this)"></textarea><div class="word-count" data-for="q-desc">0 / 500 words</div></div>
         </form>
 
         <div class="filters">
@@ -279,7 +281,7 @@ onAuthStateChanged(_auth,user=>{
 <div class="toast" id="toast"></div>
 <canvas id="burst"></canvas>
 
-<script src="assets/app.js?v=4"></script>
-<script src="assets/finance.js?v=4"></script>
+<script src="assets/app.js?v=6"></script>
+<script src="assets/finance.js?v=6"></script>
 </body>
 </html>

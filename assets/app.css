@@ -334,3 +334,13 @@ body.no-credits .credits{display:none}
 .hb-track{height:10px;border-radius:6px;background:var(--void-2);overflow:hidden}
 .hb-track i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--month),var(--day))}
 .hb .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.quick-desc{padding:8px 0 2px 44px}
+.desc-inp{height:auto;min-height:64px;padding:10px 14px;line-height:1.5;resize:vertical;font-size:14px}
+.t-edit .desc-inp{margin-bottom:10px}
+.t-desc{margin-top:3px;font-size:13.5px;color:var(--dim);line-height:1.45;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.task.done .t-desc{color:var(--faint)}
+@media(max-width:720px){.quick-desc{padding-left:0}}
+.word-count{font-size:12px;font-weight:600;color:var(--faint);text-align:right;margin-top:4px}
+.word-count.full{color:var(--warn)}
+.t-edit .desc-inp{margin-bottom:2px}
+.t-edit .word-count{margin-bottom:10px}

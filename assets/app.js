@@ -227,12 +227,28 @@ function addTask(){
   if(!name){$("q-name").focus();return;}
   const t={id:uid(),name,area:$("q-area").value||null,due:$("q-date").value||null,time:$("q-time").value||null,
     prio:$("q-prio").classList.contains("on"),deadline:$("q-dl").classList.contains("on"),repeat:$("q-repeat").value,
-    subtasks:[],done:false,doneAt:null,created:ymd()};
+    desc:$("q-desc").value.trim(),subtasks:[],done:false,doneAt:null,created:ymd()};
   if(t.repeat&&!t.due)t.due=ymd();
   D.life.tasks.push(t);save();
-  $("q-name").value="";$("q-time").value="";$("q-repeat").value="";["q-prio","q-dl"].forEach(i=>$(i).classList.remove("on"));
+  $("q-name").value="";$("q-desc").value="";limitWords($("q-desc"));$("q-desc-wrap").hidden=true;$("q-desc-btn").classList.remove("on");$("q-time").value="";$("q-repeat").value="";["q-prio","q-dl"].forEach(i=>$(i).classList.remove("on"));
   renderLife(true);
   toast("Task added");
+}
+/* Descriptions are capped at 500 words */
+const DESC_WORDS=500;
+const wordCount=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
+function limitWords(el){
+  let n=wordCount(el.value);
+  if(n>DESC_WORDS){
+    const m=[...el.value.matchAll(/\S+/g)][DESC_WORDS-1];
+    el.value=el.value.slice(0,m.index+m[0].length);n=DESC_WORDS;
+  }
+  const c=el.nextElementSibling;
+  if(c&&c.classList.contains("word-count")){c.textContent=`${n} / ${DESC_WORDS} words`;c.classList.toggle("full",n>=DESC_WORDS);}
+}
+function toggleQuickDesc(){
+  const w=$("q-desc-wrap"),b=$("q-desc-btn");w.hidden=!w.hidden;b.classList.toggle("on",!w.hidden);b.setAttribute("aria-pressed",!w.hidden);
+  if(!w.hidden)$("q-desc").focus();
 }
 function nextDue(t){
   const base=t.due||ymd();
@@ -264,7 +280,7 @@ function saveTask(id){
   const t=D.life.tasks.find(x=>x.id===id);if(!t)return;
   const g=k=>document.querySelector(`.task[data-id="${id}"] [data-k="${k}"]`);
   const name=g("name").value.trim();if(!name){g("name").focus();return;}
-  t.name=name;t.due=g("due").value||null;t.time=g("time").value||null;t.area=g("area").value||null;t.repeat=g("repeat").value;
+  t.name=name;t.desc=g("desc").value.trim();t.due=g("due").value||null;t.time=g("time").value||null;t.area=g("area").value||null;t.repeat=g("repeat").value;
   t.prio=g("prio").classList.contains("on");t.deadline=g("deadline").classList.contains("on");
   if(t.repeat&&!t.due)t.due=ymd();
   openTask=null;save();renderLife(true);
@@ -300,12 +316,13 @@ function taskHTML(t){
   return`<div class="task${t.done?" done":""}${open?" open":""}" data-id="${t.id}" style="--ac:${a?a.color:"var(--line)"}">
     <div class="task-row" onclick="toggleOpen('${t.id}',event)">
       <button class="chk" onclick="event.stopPropagation();toggleDone('${t.id}',event)" aria-label="${t.done?"Mark as not done":"Mark as done"}">${IC.check}</button>
-      <div class="t-body"><div class="t-name">${esc(t.name)}</div>
+      <div class="t-body"><div class="t-name">${esc(t.name)}</div>${t.desc&&!open?`<div class="t-desc">${esc(t.desc)}</div>`:""}
         <div class="t-meta">${a?`<span class="badge"><span class="dot" style="background:${a.color}"></span>${esc(a.name)}</span>`:""}${dueBadge(t)}${t.prio?`<span class="badge prio">${IC.flag}Priority</span>`:""}${t.repeat?`<span class="badge">${IC.repeat}${{daily:"Daily",weekly:"Weekly",fortnightly:"Fortnightly",monthly:"Monthly"}[t.repeat]}</span>`:""}${t.subtasks.length?`<span class="badge">${IC.list}${sd}/${t.subtasks.length}<span class="t-prog"><i style="width:${sd/t.subtasks.length*100}%"></i></span></span>`:""}</div>
       </div>
     </div>
     ${open?`<div class="t-edit">
       <div class="edit-grid"><input class="inp" data-k="name" value="${esc(t.name)}" maxlength="140" onkeydown="if(event.key==='Enter')saveTask('${t.id}')" aria-label="Task name"><input class="inp" type="date" data-k="due" value="${t.due||""}" aria-label="Due date"><input class="inp" type="time" data-k="time" value="${t.time||""}" aria-label="Due time"></div>
+      <textarea class="inp desc-inp" data-k="desc" rows="3" placeholder="Add a description" aria-label="Description" oninput="limitWords(this)">${esc(t.desc||"")}</textarea><div class="word-count">${wordCount(t.desc)} / ${DESC_WORDS} words</div>
       <div class="edit-row"><select class="inp" data-k="area" aria-label="Area">${areaOpts}</select><select class="inp" data-k="repeat" aria-label="Repeat">${rep}</select>
         <button type="button" class="opt-tog${t.prio?" on":""}" data-k="prio" onclick="this.classList.toggle('on')">${IC.flag}Priority</button>
         <button type="button" class="opt-tog opt-dl${t.deadline?" on":""}" data-k="deadline" onclick="this.classList.toggle('on')">${IC.timer}Deadline</button></div>
