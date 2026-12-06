@@ -7,16 +7,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D0F26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orbit">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/orbit.css?v=7">
-<link rel="stylesheet" href="assets/app.css?v=7">
+<link rel="stylesheet" href="assets/orbit.css?v=9">
+<link rel="stylesheet" href="assets/app.css?v=9">
 <script>try{if(localStorage.getItem("orbit_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, updateProfile, deleteUser, EmailAuthProvider, reauthenticateWithCredential, updateEmail, updatePassword }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, deleteDoc }
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, updateDoc, deleteField }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -40,13 +47,17 @@ window._fbLoad=async()=>{
   try{const s=await getDoc(doc(_db,"users",_uid,"data","tracker"));return s.exists()?s.data():null;}
   catch(e){console.warn("Cloud load failed:",e);return null;}
 };
-window._fbSignOut=async()=>{await signOut(_auth);localStorage.removeItem("orbit_user");location.href="auth.html";};
+/* Notifications: this account's devices and upcoming reminders live in users/{uid}/data/push */
+window._fbPushSave=async data=>{if(!_uid)return false;try{await setDoc(doc(_db,"users",_uid,"data","push"),JSON.parse(JSON.stringify(data)),{merge:true});return true;}catch(e){console.warn("Push save failed:",e);return false;}};
+window._fbPushLoad=async()=>{if(!_uid)return null;try{const s=await getDoc(doc(_db,"users",_uid,"data","push"));return s.exists()?s.data():null;}catch(e){return null;}};
+window._fbPushRemoveDevice=async id=>{if(!_uid)return;try{await updateDoc(doc(_db,"users",_uid,"data","push"),{["subs."+id]:deleteField()});}catch(e){}};
+window._fbSignOut=async()=>{try{window._beforeSignOut&&await window._beforeSignOut();}catch(e){}await signOut(_auth);localStorage.removeItem("orbit_user");location.href="auth.html";};
 window._fbUpdateProfile=async(name,avatar)=>{const u=_auth.currentUser;if(!u)throw new Error("Not signed in");await updateProfile(u,{displayName:name,photoURL:avatar});};
 window._fbChangeEmail=async(newEmail,pass)=>{const u=_auth.currentUser;if(!u)throw new Error("Not signed in");await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pass));await updateEmail(u,newEmail);};
 window._fbChangePassword=async(cur,nw)=>{const u=_auth.currentUser;if(!u)throw new Error("Not signed in");await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,cur));await updatePassword(u,nw);};
 window._fbDeleteAccount=async()=>{
   const u=_auth.currentUser;if(!u)throw new Error("Not signed in");
-  try{await deleteDoc(doc(_db,"users",u.uid,"data","tracker"));await deleteDoc(doc(_db,"users",u.uid,"data","music"));}catch(e){}
+  try{await deleteDoc(doc(_db,"users",u.uid,"data","tracker"));await deleteDoc(doc(_db,"users",u.uid,"data","music"));await deleteDoc(doc(_db,"users",u.uid,"data","push"));}catch(e){}
   await deleteUser(u);localStorage.clear();
 };
 
@@ -196,7 +207,7 @@ onAuthStateChanged(_auth,user=>{
   <!-- ═════════ SETTINGS ═════════ -->
   <section class="page" id="page-settings">
     <div class="settings">
-      <div class="seg settings-tabs"><button id="stab-general" class="on" onclick="switchSettingsTab('general')">General</button><button id="stab-profile" onclick="switchSettingsTab('profile')">Profile</button><button id="stab-data" onclick="switchSettingsTab('data')">Data</button></div>
+      <div class="seg settings-tabs"><button id="stab-general" class="on" onclick="switchSettingsTab('general')">General</button><button id="stab-profile" onclick="switchSettingsTab('profile')">Profile</button><button id="stab-notify" onclick="switchSettingsTab('notify')">Notifications</button><button id="stab-data" onclick="switchSettingsTab('data')">Data</button></div>
 
       <div class="spanel on" id="spanel-general">
         <div class="panel set-sec">
@@ -269,6 +280,8 @@ onAuthStateChanged(_auth,user=>{
         </div>
       </div>
 
+      <div class="spanel" id="spanel-notify"></div>
+
       <div class="spanel" id="spanel-data">
         <div class="panel set-sec">
           <h2 class="h2">Your data</h2>
@@ -295,8 +308,10 @@ onAuthStateChanged(_auth,user=>{
 <div class="toast" id="toast"></div>
 <canvas id="burst"></canvas>
 
-<script src="assets/app.js?v=7"></script>
-<script src="assets/life-plus.js?v=7"></script>
-<script src="assets/finance.js?v=7"></script>
+<script src="assets/app.js?v=9"></script>
+<script src="assets/life-plus.js?v=9"></script>
+<script src="assets/finance.js?v=9"></script>
+<script src="assets/notify.js?v=9"></script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

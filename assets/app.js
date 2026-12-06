@@ -464,8 +464,9 @@ function burst(x,y){
 
 /* ═══════════════════ SETTINGS ═══════════════════ */
 function switchSettingsTab(t){
-  ["general","profile","data"].forEach(k=>{$("stab-"+k).classList.toggle("on",k===t);$("spanel-"+k).classList.toggle("on",k===t);});
+  ["general","profile","notify","data"].forEach(k=>{$("stab-"+k).classList.toggle("on",k===t);$("spanel-"+k).classList.toggle("on",k===t);});
   if(t==="profile")loadProfile();
+  if(t==="notify"&&window.renderNotifySettings)renderNotifySettings();
 }
 function renderSettings(){
   applyCfg();

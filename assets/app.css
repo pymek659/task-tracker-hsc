@@ -477,3 +477,13 @@ body.no-credits .credits{display:none}
   .course-form .inp:nth-child(2){grid-column:1/-1}
   .course-foot{grid-template-columns:1fr 1fr 1fr}
 }
+
+/* notifications settings */
+.n-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.n-inline{height:36px;width:auto;font-size:13.5px;border-radius:10px}
+.n-guide{margin:4px 0 8px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--day) 9%,transparent);border:1px solid color-mix(in srgb,var(--day) 35%,transparent)}
+.n-guide ol{margin:8px 0 8px 18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.n-guide b{color:var(--text)}
+#spanel-notify .set-row>div:first-child{min-width:0}
+.settings-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.settings-tabs button{flex-shrink:0}

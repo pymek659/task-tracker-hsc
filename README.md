@@ -10,6 +10,14 @@ Tasks and money for uni and everyday life. Redesign of the HSC Task Tracker.
 - `assets/app.js` core, Life tab, Settings · `assets/finance.js` Finances tab
 - `hsc-tracker-v2.html` redirects old bookmarks to `app.html`
 
+## Install on a phone
+Open the site in Safari (iPhone) or Chrome (Android), then Share → Add to Home Screen.
+`manifest.webmanifest`, `sw.js` and `assets/icons/` make this work.
+
+## Notifications
+`assets/notify.js` handles reminders in the app. Reminders while the app is closed are sent by
+`.github/workflows/reminders.yml` + `scripts/send-reminders.mjs`. Setup: see `SETUP-NOTIFICATIONS.md`.
+
 ## Data
 Same Firestore project and document (`users/{uid}/data/tracker`). Old HSC subjects, tasks and assessments
 are not carried over: the first save in Orbit replaces them with a fresh start.
