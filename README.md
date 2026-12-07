@@ -15,8 +15,8 @@ Open the site in Safari (iPhone) or Chrome (Android), then Share → Add to Home
 `manifest.webmanifest`, `sw.js` and `assets/icons/` make this work.
 
 ## Notifications
-`assets/notify.js` handles reminders in the app. Reminders while the app is closed are sent by
-`.github/workflows/reminders.yml` + `scripts/send-reminders.mjs`. Setup: see `SETUP-NOTIFICATIONS.md`.
+`assets/notify.js` handles reminders in the app. Reminders while the app is closed are sent every minute
+by a free Cloudflare Worker (`reminders-worker/worker.js`). Setup: see `SETUP-NOTIFICATIONS.md`.
 
 ## Data
 Same Firestore project and document (`users/{uid}/data/tracker`). Old HSC subjects, tasks and assessments

@@ -1,14 +1,14 @@
 /* ═══════════════════════════════════════════════
    ORBIT — Notifications
    • While Orbit is open, reminders are shown straight from this page.
-   • While it's closed, the reminder sender (GitHub Action in this repo)
+   • While it's closed, the reminder sender (a Cloudflare Worker, see reminders-worker/)
      reads the upcoming list saved to users/{uid}/data/push and sends a web push.
    Both use the same tag for a reminder, so a repeat just replaces the first one.
    ═══════════════════════════════════════════════ */
 "use strict";
 
 /* Public half of the push key pair. The private half lives only in the repo's
-   GitHub secrets (see SETUP-NOTIFICATIONS.md). */
+   Cloudflare Worker's secrets (see SETUP-NOTIFICATIONS.md). */
 const VAPID_PUBLIC="BH4zFeF8aldHT7wbpETV96B4ebpLhnMoX9rcoQmihWG0xVzYUB1mv21LYpyC8AOPkZo7F55eY7i1vCH5Z5aaFwc";
 
 const N_DEFAULT={tasks:true,before:15,dateAt:"09:00",deadlines:true,summary:true,summaryAt:"08:00",bills:true,habits:true,habitAt:"19:00",focus:true,badge:true,quiet:false,quietFrom:"22:00",quietTo:"07:00",enabledOnce:false};
@@ -217,9 +217,9 @@ function renderNotifySettings(keepDoc){
 
   <div class="panel set-sec">
     <h2 class="h2">Reminders while Orbit is closed</h2>
-    <p class="small" style="margin-bottom:10px">These are sent by the reminder service in your GitHub repo, which checks every 10 minutes. Expect them up to about 15 minutes late. Setup is a one-off: follow <b>SETUP-NOTIFICATIONS.md</b> in the repo.</p>
+    <p class="small" style="margin-bottom:10px">These are sent by your reminder service, which checks every minute, so they arrive within about a minute of their time. Setup is a one-off: follow <b>SETUP-NOTIFICATIONS.md</b> in the repo.</p>
     <div class="set-row"><div><div class="h3">Reminder service</div><div class="small">${!_pushLoaded?"Checking…":_pushDoc&&_pushDoc.lastRun?`Working. Last checked ${ago(_pushDoc.lastRun)}${_pushDoc.lastSent?`, last sent a reminder ${ago(_pushDoc.lastSent)}`:""}`:"Not set up yet, or hasn't run since you turned notifications on"}</div></div>
-      ${_pushDoc&&_pushDoc.lastRun&&Date.now()-_pushDoc.lastRun<36e5?`<span class="chip" style="color:var(--good)">Running</span>`:`<span class="chip">Not running</span>`}</div>
+      ${_pushDoc&&_pushDoc.lastRun&&Date.now()-_pushDoc.lastRun<15*6e4?`<span class="chip" style="color:var(--good)">Running</span>`:`<span class="chip">Not running</span>`}</div>
     <div class="h3" style="margin:14px 0 4px">Devices getting reminders</div>
     ${subs.length?subs.map(([id,s])=>`<div class="lrow"><div class="grow"><div class="nm">${esc(s.device||"Device")}${id===DEVICE?" (this one)":""}</div><div class="small">Added ${s.added?fmtDate(ymd(new Date(s.added)),{day:"numeric",month:"short",year:"numeric"}):""}</div></div><button class="btn sm ghost" onclick="removeDevice('${esc(id)}')">Remove</button></div>`).join(""):`<div class="small">${_pushLoaded?"None yet. Turn on notifications on each phone or computer you use.":"Checking…"}</div>`}
     <div class="h3" style="margin:16px 0 4px">Coming up</div>

@@ -1,10 +1,10 @@
 /* Orbit service worker: offline shell + notifications.
    Pages and scripts are fetched fresh when online, and served from the cache when offline. */
-const CACHE = "orbit-v9";
+const CACHE = "orbit-v10";
 const SHELL = [
   "./", "./index.html", "./auth.html", "./app.html", "./manifest.webmanifest",
-  "./assets/orbit.css?v=9", "./assets/app.css?v=9", "./assets/app.js?v=9", "./assets/life-plus.js?v=9",
-  "./assets/finance.js?v=9", "./assets/notify.js?v=9",
+  "./assets/orbit.css?v=10", "./assets/app.css?v=10", "./assets/app.js?v=10", "./assets/life-plus.js?v=10",
+  "./assets/finance.js?v=10", "./assets/notify.js?v=10",
   "./assets/favicon.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/badge-96.png"
 ];
 
