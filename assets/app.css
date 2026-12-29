@@ -1,6 +1,6 @@
 /* ORBIT — app shell, Life, Finances, Settings */
 body{overflow-x:hidden}
-.rail{position:fixed;z-index:20;left:0;top:0;bottom:0;width:92px;display:flex;flex-direction:column;align-items:center;padding:22px 0;gap:8px;
+.rail{position:fixed;z-index:20;left:0;top:0;bottom:0;width:92px;display:flex;flex-direction:column;align-items:center;padding:22px 0;gap:8px;transition:transform .5s var(--spring-soft),padding .4s,height .4s,border-radius .4s;
   border-right:1px solid var(--line);background:color-mix(in srgb,var(--void) 70%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .rail-logo span{display:none}
 .rail-logo{margin-bottom:26px}
@@ -10,6 +10,12 @@ body{overflow-x:hidden}
 .rail-btn svg{width:24px;height:24px}
 .rail-btn:hover{color:var(--text);background:var(--panel)}
 .rail-btn.on{color:var(--text);background:var(--panel-hi)}
+.rail-nav.has-pill .rail-btn.on{background:transparent}
+.rail-nav .glass-pill{border-radius:16px}
+.rail-btn{z-index:1;overflow:hidden;transition:color .2s,background .2s,transform .5s var(--spring)}
+.rail-btn:active{transform:scale(.9);transition-duration:.12s}
+.rail-btn svg{transition:transform .5s var(--spring)}
+.rail-btn.on svg{transform:scale(1.08)}
 .rail-btn.on::before{content:"";position:absolute;left:-10px;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--day),var(--month));box-shadow:0 0 12px var(--day)}
 
 .main{position:relative;z-index:1;margin-left:92px;padding:26px clamp(18px,3vw,40px) 60px;max-width:1440px}
@@ -27,7 +33,8 @@ body{overflow-x:hidden}
 
 .page{display:none}
 .page.on{display:block;animation:pageIn .35s ease}
-@keyframes pageIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(6px)}}
+.page.on{animation:pageIn .5s var(--spring-soft)}
 .credits{text-align:center;color:var(--faint);font-size:12.5px;margin-top:40px}
 body.no-credits .credits{display:none}
 
@@ -309,12 +316,27 @@ body.no-credits .credits{display:none}
   .set-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:720px){
-  .rail{top:auto;right:0;width:auto;height:calc(68px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:6px 8px env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--line)}
+  /* floating glass tab bar */
+  .rail{top:auto;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;height:66px;flex-direction:row;justify-content:space-around;padding:5px 6px;
+    border:1px solid var(--line-hi);border-radius:33px;
+    background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),color-mix(in srgb,var(--void) 55%,transparent);
+    backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.2),0 16px 40px -14px rgba(0,0,0,.7)}
+  [data-theme="light"] .rail{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.6));box-shadow:inset 0 1px 0 #fff,0 14px 34px -14px rgba(30,36,100,.4)}
+  /* while scrolling down: a smaller capsule, icons only */
+  .rail{transition:left .45s var(--spring-soft),right .45s var(--spring-soft),height .45s var(--spring-soft),border-radius .45s}
+  .rail-btn{transition:color .2s,transform .5s var(--spring),height .45s var(--spring-soft),width .45s var(--spring-soft)}
+  .rail.compact{left:18%;right:18%;height:52px;border-radius:26px}
+  .rail.compact .rail-btn{width:52px;height:42px}
+  .rail.compact .rail-btn span{opacity:0;position:absolute;pointer-events:none}
+  .rail-btn span{transition:opacity .3s,transform .4s var(--spring)}
+  .rail-nav .glass-pill{border-radius:26px}
   .rail-logo{display:none}
   .rail-nav{flex-direction:row;flex:initial;gap:4px}
   .rail-btn{width:76px}
-  .rail-btn.on::before{left:24px;right:24px;top:-6px;bottom:auto;width:auto;height:3px}
-  .main{margin-left:0;padding:18px 16px 110px}
+  .rail-btn.on::before{display:none}
+  .rail-btn{border-radius:26px;height:54px;justify-content:center}
+  .main{margin-left:0;padding:18px 16px 120px}
   .top{margin-bottom:16px}
   .clock,.sync #sync-lbl{display:none}
   .quick-opts{padding-left:0}
@@ -487,3 +509,17 @@ body.no-credits .credits{display:none}
 #spanel-notify .set-row>div:first-child{min-width:0}
 .settings-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .settings-tabs button{flex-shrink:0}
+
+/* glass extras */
+@media(min-width:721px){
+.rail{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01)),color-mix(in srgb,var(--void) 62%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+html.refract .rail{backdrop-filter:url(#glass-lens) blur(18px) saturate(180%)}
+}
+.ring svg{transition:transform .6s var(--spring)}
+.ring:active svg{transform:scale(.94)}
+.chk{transition:all .25s,transform .5s var(--spring)}
+.chk:active{transform:scale(.82)}
+.task{transition:border-color .2s,background .2s,opacity .4s,transform .5s var(--spring-soft)}
+.task-row:active{transform:scale(.99)}
+.top-avatar{transition:transform .5s var(--spring),box-shadow .3s}
+.top-avatar:active{transform:scale(.9)}
