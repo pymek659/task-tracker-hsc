@@ -156,7 +156,6 @@ function conv(){const a=+document.getElementById("cv-amt").value||0,n=+document.
   document.getElementById("cv-out").innerHTML=[["Week",y/52],["Fortnight",y/26],["Month",y/12],["Year",y]].map(([l,v])=>`<div><small>${l}</small><b>${f(v)}</b></div>`).join("");}
 conv();
 </script>
-<script src="assets/glass.js?v=11"></script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>

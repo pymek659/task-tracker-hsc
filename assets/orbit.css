@@ -90,24 +90,12 @@ img{display:block;max-width:100%}
 .num{font-family:var(--head);font-weight:500;letter-spacing:-.02em}
 
 /* ── surfaces ── */
-.panel{position:relative;isolation:isolate;border-radius:var(--r-lg);border:1px solid var(--line);
-  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 45%,rgba(255,255,255,.03)),var(--panel);
-  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.18),var(--shadow)}
-[data-theme="light"] .panel{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55)),var(--panel);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(40,48,120,.06),var(--shadow)}
-/* the bright rim of the glass; it turns to face the pointer (--ga) */
-.panel::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;padding:1px;z-index:2;
-  background:linear-gradient(var(--ga,145deg),rgba(255,255,255,.42),rgba(255,255,255,.05) 28%,rgba(255,255,255,0) 60%,rgba(170,180,255,.18));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-  transition:opacity .4s;opacity:.75}
-[data-theme="light"] .panel::after{background:linear-gradient(var(--ga,145deg),#fff,rgba(255,255,255,.2) 30%,rgba(80,90,180,0) 60%,rgba(80,90,180,.14))}
-.panel.glow::after{opacity:1}
-/* soft light under the pointer or finger */
-.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s;z-index:-1;
-  background:radial-gradient(420px circle at var(--px,50%) var(--py,0%),rgba(190,200,255,.13),transparent 62%)}
-.panel.glow::before,.panel.lit:hover::before{opacity:1}
-[data-theme="light"] .panel::before{background:radial-gradient(420px circle at var(--px,50%) var(--py,0%),rgba(255,255,255,.9),transparent 62%)}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:var(--shadow)}
+.panel.lit{overflow:hidden}
+.panel.lit::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(380px circle at var(--px,50%) var(--py,50%),rgba(160,170,255,.10),transparent 60%)}
+.panel.lit:hover::before{opacity:1}
 
 /* ── controls ── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:1px solid var(--line-hi);
@@ -181,55 +169,3 @@ input[type=number].inp::-webkit-inner-spin-button{opacity:.4}
   body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 }
 
-/* ═════ LIQUID GLASS MOTION ═════ */
-:root{--spring:cubic-bezier(.34,1.56,.64,1);--spring-soft:cubic-bezier(.22,1.25,.4,1)}
-/* glass pill that slides between selected options */
-.seg,.rail-nav{position:relative;isolation:isolate}
-.glass-pill{position:absolute;left:0;top:0;z-index:0;border-radius:9px;pointer-events:none;opacity:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),var(--panel-hi);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -6px 12px -8px rgba(0,0,0,.35),0 6px 18px -8px rgba(0,0,0,.5);
-  backdrop-filter:blur(10px) saturate(180%);-webkit-backdrop-filter:blur(10px) saturate(180%);
-  transition:transform .55s var(--spring-soft),width .55s var(--spring-soft),height .55s var(--spring-soft),opacity .2s}
-[data-theme="light"] .glass-pill{background:linear-gradient(180deg,#fff,rgba(255,255,255,.75));box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(40,48,120,.08),0 6px 16px -8px rgba(30,36,100,.35)}
-.glass-pill.stretch{animation:pillStretch .55s var(--spring-soft)}
-@keyframes pillStretch{0%{scale:1 1}30%{scale:1.14 .86}60%{scale:.96 1.05}100%{scale:1 1}}
-.seg button{position:relative;z-index:1}
-.seg.has-pill button.on{background:transparent;box-shadow:none}
-
-/* press: squish, then spring back */
-.btn,.icon-btn,.chip,.opt-tog,.seg button,.av-opt{transition:transform .5s var(--spring),background .2s,border-color .2s,color .2s,box-shadow .25s}
-.btn:active,.icon-btn:active,.opt-tog:active,.seg button:active,.area-chip:active,.av-opt:active{transform:scale(.93);transition-duration:.12s}
-.btn,.opt-tog,.area-chip,.icon-btn{position:relative;overflow:hidden}
-.btn.primary{background:linear-gradient(120deg,var(--day),var(--month));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px -10px rgba(0,0,0,.35),0 8px 28px -10px var(--glow-month)}
-.btn.primary::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%);opacity:.6}
-/* ripple of light where you press */
-.glass-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
-  background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,.12) 40%,transparent 70%);
-  transform:scale(0);opacity:1;animation:ripple .65s cubic-bezier(.2,.8,.3,1) forwards}
-[data-theme="light"] .glass-ripple{background:radial-gradient(circle,rgba(120,130,255,.25),rgba(120,130,255,.08) 40%,transparent 70%)}
-@keyframes ripple{to{transform:scale(1);opacity:0}}
-
-/* toggles: a glass knob that stretches while you hold it */
-.toggle{transition:background .3s,border-color .3s,transform .5s var(--spring)}
-.toggle::after{background:linear-gradient(180deg,#fff,rgba(230,234,255,.85));box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.08);
-  transition:transform .5s var(--spring),width .35s var(--spring),background .25s}
-.toggle:not(.on)::after{background:linear-gradient(180deg,#cdd2f2,#9aa0cc)}
-.toggle:active::after{width:24px}
-.toggle.on:active::after{transform:translateX(12px)}
-
-/* dialogs: glass that settles into place */
-.dlg-back.open{animation:fadeBlur .3s ease}
-@keyframes fadeBlur{from{opacity:0;backdrop-filter:blur(0)}}
-.dlg{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),color-mix(in srgb,var(--panel-solid) 82%,transparent);
-  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 80px -20px rgba(0,0,0,.6);animation:glassIn .5s var(--spring-soft)}
-@keyframes glassIn{from{opacity:0;transform:scale(.9) translateY(10px);filter:blur(8px)}}
-.toast{backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);background:color-mix(in srgb,var(--panel-solid) 80%,transparent);transition:all .5s var(--spring)}
-
-/* inputs pick up a little glass too */
-.inp{background:color-mix(in srgb,var(--void-2) 75%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
-
-/* respect "Reduce transparency" */
-@media (prefers-reduced-transparency:reduce){
-  .panel,.dlg,.toast,.glass-pill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--panel-solid)!important}
-}
